@@ -2,6 +2,15 @@
 
 A configurable GitHub profile composition engine. It turns public GitHub profile data, contribution history, repository metrics and original animated ASCII motifs into one embeddable SVG, plus standalone breathing art.
 
+
+## Animated ASCII commit shower
+
+![Water Breathing ASCII dragon with a curling wake and falling contribution particles](docs/preview/commit-shower.gif)
+
+[Watch all 14 breathing styles](docs/preview/breathing-styles.gif). The gallery cycles through Sun, Moon, Water, Flame, Thunder, Wind, Stone, Insect, Serpent, Flower, Love, Sound, Beast and Mist.
+
+The original ASCII designs use a dragon for Water, Flame and Thunder, a snake for Serpent, and distinct elemental shapes for the other styles. Contribution activity sets the density of the falling marks and the width of the wake. The checked-in previews use sample activity, so they display before CI runs. Rebuild them with `npm run render:shower-preview`.
+
 ## Profile README output
 
 After GitHub Actions runs, embed the complete generated profile with one ordinary Markdown image:

@@ -38,7 +38,7 @@ function makePreviewDays(total: number, seed: string) {
 }
 
 export default function App() {
-  const [styles, setStyles] = useState<StyleId[]>(['sun', 'water', 'mist']);
+  const [styles, setStyles] = useState<StyleId[]>(['water', 'sun', 'mist']);
   const [count, setCount] = useState(850);
   const [max, setMax] = useState(5000);
   const [curve, setCurve] = useState(1);

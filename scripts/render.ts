@@ -1,7 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import sharp from 'sharp';
-import { GIFEncoder, quantize, applyPalette } from 'gifenc';
+import { writeShowerGif, writeShowerPng } from './shower-gif';
 import { svg } from 'ascii.rest/svg';
 import { createBreathingPiece } from '../src/breathing';
 import { IDS, STYLES, type StyleId } from '../src/styles';
@@ -40,81 +39,23 @@ const seed = config.seed || `${config.platform || 'custom'}:${username.toLowerCa
 const outputDir = config.outputDir || 'dist';
 await fs.mkdir(outputDir, { recursive: true });
 
-const piece = createBreathingPiece({
-  styles,
-  power,
-  seed,
-  styleWeights: config.styleWeights,
-  styleColors: config.styleColors,
-});
+const options = { styles, power, seed, styleWeights: config.styleWeights, styleColors: config.styleColors };
+const activeStyles = styles.filter((id) => (config.styleWeights?.[id] ?? 1) > 0);
+const totalFrames = frames * Math.max(1, activeStyles.length);
+const duration = totalFrames / fps;
+const piece = createBreathingPiece(options, duration);
 const animatedSvg = svg(piece, {
   dark: true,
-  seconds: frames / fps,
+  seconds: duration,
   fps,
   scale: 9,
-  label: `GitBreathing animated ASCII slash for ${username}`,
+  budget: false,
+  label: `GitBreathing ASCII commit shower for ${username}`,
 });
 await fs.writeFile(path.join(outputDir, 'slash.svg'), animatedSvg, 'utf8');
-
-const draw = piece.default();
-const width = piece.meta.cols * 12;
-const height = piece.meta.rows * 19;
-const palette = piece.meta.palette ?? [];
-
-function escapeXml(value: string) {
-  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
-}
-
-function frameSvg(time: number) {
-  const colorIndexes = new Uint8Array(piece.meta.cols * piece.meta.rows);
-  const text = draw(time, { color: colorIndexes });
-  const lines = text.split('\n');
-  const spans: string[] = [];
-  for (let y = 0; y < lines.length; y++) {
-    const row = lines[y] ?? '';
-    let x = 0;
-    while (x < row.length) {
-      const index = colorIndexes[y * piece.meta.cols + x] ?? 0;
-      let end = x + 1;
-      while (end < row.length && colorIndexes[y * piece.meta.cols + end] === index) end++;
-      const content = row.slice(x, end);
-      if (content.trim()) {
-        spans.push(`<text x="${x * 12}" y="${(y + 1) * 19 - 3}" fill="${palette[index] ?? '#ffffff'}">${escapeXml(content)}</text>`);
-      }
-      x = end;
-    }
-  }
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="#080a10"/><g font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="15" font-weight="600" xml:space="preserve">${spans.join('')}</g></svg>`;
-}
-
-const firstFrame = Buffer.from(frameSvg(0));
-await sharp(firstFrame).png().toFile(path.join(outputDir, 'slash.png'));
-await fs.writeFile(path.join(outputDir, 'slash.txt'), draw(0), 'utf8');
-
-const rgbaFrames: Uint8Array[] = [];
-const combined = new Uint8Array(width * height * 4 * frames);
-for (let frame = 0; frame < frames; frame++) {
-  const { data } = await sharp(Buffer.from(frameSvg(frame / fps)))
-    .resize(width, height)
-    .ensureAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  const rgba = new Uint8Array(data);
-  rgbaFrames.push(rgba);
-  combined.set(rgba, frame * width * height * 4);
-}
-
-const gifPalette = quantize(combined, 256);
-const gif = GIFEncoder();
-for (const rgba of rgbaFrames) {
-  gif.writeFrame(applyPalette(rgba, gifPalette), width, height, {
-    palette: gifPalette,
-    delay: Math.round(1000 / fps),
-    repeat: 0,
-  });
-}
-gif.finish();
-await fs.writeFile(path.join(outputDir, 'slash.gif'), Buffer.from(gif.bytes()));
+await fs.writeFile(path.join(outputDir, 'slash.txt'), piece.default()(0), 'utf8');
+await writeShowerPng(path.join(outputDir, 'slash.png'), options);
+await writeShowerGif(path.join(outputDir, 'slash.gif'), options, frames, fps);
 
 const metadata = {
   generator: 'GitBreathing',
@@ -126,11 +67,12 @@ const metadata = {
   styles,
   lineage: Object.fromEntries(styles.map((id) => [id, STYLES[id].parent])),
   resolution: { columns: piece.meta.cols, rows: piece.meta.rows },
-  frames,
+  frames: totalFrames,
+  framesPerStyle: frames,
   fps,
   seed,
   outputs: ['slash.svg', 'slash.gif', 'slash.png', 'slash.txt'],
 };
 await fs.writeFile(path.join(outputDir, 'metadata.json'), `${JSON.stringify(metadata, null, 2)}\n`);
-console.log(`GitBreathing ASCII renderer generated ${styles.join(' + ')} for ${username}: ${contributions} contributions, ${Math.round(power * 100)}% power.`);
+console.log(`GitBreathing commit shower rendered ${styles.join(' + ')} for ${username}: ${contributions} contributions, ${Math.round(power * 100)}% power.`);
 console.log(`Wrote ${path.join(outputDir, 'slash.svg')}, slash.gif, slash.png, slash.txt and metadata.json.`);

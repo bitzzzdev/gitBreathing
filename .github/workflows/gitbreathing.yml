@@ -21,7 +21,7 @@ jobs:
       - run: npm install --no-audit --no-fund
       - name: Fetch GitHub profile and contribution data
         env:
-          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
@@ -34,6 +34,7 @@ jobs:
           printf '%s' "$RESPONSE" | jq '{data:.data}' > dist/profile-data.json
           TOTAL=$(printf '%s' "$RESPONSE" | jq -er '.data.user.contributionsCollection.contributionCalendar.totalContributions')
           echo "CONTRIBUTIONS=$TOTAL" >> "$GITHUB_ENV"
+      - run: npm run test:shower
       - run: npm run render
       - run: npm run render:profile
       - name: Commit generated assets

@@ -9,7 +9,9 @@
     "build": "tsc -b && vite build",
     "render": "tsx scripts/render.ts",
     "render:preview": "CONTRIBUTIONS=1200 tsx scripts/render.ts",
-    "render:profile": "tsx scripts/profile.ts"
+    "render:profile": "tsx scripts/profile.ts",
+    "render:shower-preview": "tsx scripts/shower-preview.ts",
+    "test:shower": "tsx scripts/verify-shower.ts"
   },
   "dependencies": {
     "ascii.rest": "^0.4.0",
