@@ -1,0 +1,54 @@
+{
+  "generator": "GitBreathing",
+  "version": "1.1.0",
+  "username": "bitzzdev",
+  "platform": "github",
+  "contributions": 841,
+  "power": 0.1682,
+  "styles": [
+    "sun",
+    "moon",
+    "water",
+    "flame",
+    "thunder",
+    "wind",
+    "stone",
+    "insect",
+    "serpent",
+    "flower",
+    "love",
+    "sound",
+    "beast",
+    "mist"
+  ],
+  "lineage": {
+    "sun": null,
+    "moon": "sun",
+    "water": "sun",
+    "flame": "sun",
+    "thunder": "sun",
+    "wind": "sun",
+    "stone": "sun",
+    "insect": "water",
+    "serpent": "water",
+    "flower": "water",
+    "love": "flame",
+    "sound": "thunder",
+    "beast": "wind",
+    "mist": "wind"
+  },
+  "resolution": {
+    "columns": 76,
+    "rows": 24
+  },
+  "frames": 336,
+  "framesPerStyle": 24,
+  "fps": 12,
+  "seed": "github:bitzzdev:sun,moon,water,flame,thunder,wind,stone,insect,serpent,flower,love,sound,beast,mist",
+  "outputs": [
+    "slash.svg",
+    "slash.gif",
+    "slash.png",
+    "slash.txt"
+  ]
+}
