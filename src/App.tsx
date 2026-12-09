@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Ascii } from 'ascii.rest/react';
+import { PixelPreview } from './PixelPreview';
+import { createPixelBreathing, PIXEL_WIDTH, PIXEL_HEIGHT } from './pixel-breathing';
 import { createBreathingPiece } from './breathing';
 import { IDS, STYLES, type StyleId } from './styles';
 
@@ -38,7 +40,8 @@ function makePreviewDays(total: number, seed: string) {
 }
 
 export default function App() {
-  const [styles, setStyles] = useState<StyleId[]>(['sun', 'water', 'mist']);
+  const [styles, setStyles] = useState<StyleId[]>(['water', 'sun', 'mist']);
+  const [artMode, setArtMode] = useState<'pixel' | 'ascii'>('pixel');
   const [count, setCount] = useState(850);
   const [max, setMax] = useState(5000);
   const [curve, setCurve] = useState(1);
@@ -60,7 +63,11 @@ export default function App() {
   const [socialLines, setSocialLines] = useState('GitHub|https://github.com/bitzzdev\nGitLab|https://gitlab.com/bitzzdev\nInstagram|https://instagram.com/bitz.dev\nLinkedIn|https://linkedin.com/in/bitzzdev\nKo-fi|https://ko-fi.com/bitzzdev\nReddit|https://www.reddit.com/user/bitzzdev/\nYouTube|https://www.youtube.com/@bitzzzdev');
 
   const power = useMemo(() => Math.pow(Math.min(1, count / Math.max(1, max)), curve), [count, max, curve]);
-  const piece = useMemo(() => createBreathingPiece({ styles, power, seed: `${platform}:${user.toLowerCase()}` }), [styles, power, platform, user]);
+  const artOptions = useMemo(() => ({
+    styles, power, seed: `${platform}:${user.toLowerCase()}:${styles.join(',')}`,
+  }), [styles, power, platform, user]);
+  const piece = useMemo(() => createBreathingPiece(artOptions), [artOptions]);
+  const pixelPiece = useMemo(() => createPixelBreathing(artOptions), [artOptions]);
   const daily = useMemo(() => makePreviewDays(count, `${platform}:${user.toLowerCase()}`), [count, platform, user]);
   const dailyMax = Math.max(1, ...daily);
   const toggle = (id: StyleId) => setStyles((items) => items.includes(id) ? (items.length > 1 ? items.filter((item) => item !== id) : items) : [...items, id]);
@@ -73,7 +80,7 @@ export default function App() {
   const toggleProfileField = (field: ProfileField) => setProfileFields((items) => items.includes(field) ? items.filter((item) => item !== field) : [...items, field]);
   const downloadConfig = () => {
     const socials = Object.fromEntries(socialLines.split('\n').map((line) => line.split('|')).filter((parts) => parts.length >= 2 && parts[0].trim() && parts[1].trim()).map((parts) => [parts[0].trim(),parts[1].trim()]));
-    const config = { username:user, platform, website:'https://bitz.is-a.dev/', styles, maxContributions:max, powerCurve:curve, contributions:count, orcid:orcidUrl, socials,
+    const config = { username:user, platform, artMode, website:'https://bitz.is-a.dev/', styles, maxContributions:max, powerCurve:curve, contributions:count, orcid:orcidUrl, socials,
       readme:{show:profileFields,layout:'editorial',theme:'portfolio-paper',animePreset,showCornerLabels,
         corners:cornerThemes,visualizations:{total:{enabled:mode !== 'daily',style:totalStyle,palette:totalPalette},daily:{enabled:mode !== 'total',style:dailyStyle,palette:dailyPalette,cellSize,cellGap,weekdays}}} };
     const url = URL.createObjectURL(new Blob([JSON.stringify(config,null,2)+'\n'],{type:'application/json'}));
@@ -104,14 +111,14 @@ export default function App() {
         <section className="section-block">
           <div className="section-heading"><span className="eyebrow">BREATHING STYLE</span><span className="step-index">02</span></div>
           <h2>Choose your technique</h2>
-          <p className="section-description">Select styles and arrange their rendering order. Earlier layers sit beneath later layers.</p>
+          <p className="section-description">Select styles and arrange the order in which they play.</p>
           <div className="style-list">{IDS.map((id) => <div className={`style-row ${styles.includes(id) ? 'is-selected' : ''}`} key={id}>
             <button className="style-select" onClick={() => toggle(id)} aria-pressed={styles.includes(id)}>
               <span className="style-swatches">{STYLES[id].colors.map((color) => <i style={{ background: color }} key={color}/>)}</span>
               <span className="style-copy"><b>{STYLES[id].name}</b><small>{STYLES[id].parent ? `From ${STYLES[STYLES[id].parent].name}` : 'Origin style'} · {STYLES[id].forms} forms</small></span>
               <span className="style-state">{styles.includes(id) ? 'ON' : 'ADD'}</span>
             </button>
-            {styles.includes(id) && <div className="layer-controls"><span>Layer {styles.indexOf(id) + 1}</span><button onClick={() => move(id, -1)} aria-label={`Move ${id} up`} disabled={styles.indexOf(id) === 0}>↑</button><button onClick={() => move(id, 1)} aria-label={`Move ${id} down`} disabled={styles.indexOf(id) === styles.length - 1}>↓</button></div>}
+            {styles.includes(id) && <div className="layer-controls"><span>Scene {styles.indexOf(id) + 1}</span><button onClick={() => move(id, -1)} aria-label={`Move ${id} up`} disabled={styles.indexOf(id) === 0}>↑</button><button onClick={() => move(id, 1)} aria-label={`Move ${id} down`} disabled={styles.indexOf(id) === styles.length - 1}>↓</button></div>}
           </div>)}</div>
           <p className="field-note">{styles.length} of 14 styles selected. Select at least one style.</p>
         </section>
@@ -127,10 +134,16 @@ export default function App() {
       </aside>
       <div className="preview-column">
         <section className="preview-section">
-          <div className="section-heading"><span className="eyebrow">LIVE OUTPUT / ASCII ART</span><span className="step-index">A</span></div>
+          <div className="section-heading"><span className="eyebrow">LIVE ARTWORK</span><span className="step-index">A</span></div>
           <div className="preview-title-row"><h2>Breathing sequence</h2><span className="live-indicator"><i/> LIVE PREVIEW</span></div>
-          <div className="art-stage"><Ascii piece={piece} label="Animated GitBreathing ASCII slash preview"/></div>
-          <div className="metric-strip"><div><span>POWER</span><b>{Math.round(power * 100)}%</b></div><div><span>CANVAS</span><b>64 × 30</b></div><div><span>ACTIVE STYLES</span><b>{styles.length} / 14</b></div></div>
+          <label htmlFor="art-mode">Art mode</label>
+          <select id="art-mode" value={artMode} onChange={(event) => setArtMode(event.target.value === 'ascii' ? 'ascii' : 'pixel')}>
+            <option value="pixel">Pixel art</option>
+            <option value="ascii">ASCII art</option>
+          </select>
+          <div className="art-stage">{artMode === 'pixel' ? <PixelPreview piece={pixelPiece}/> :
+            <Ascii piece={piece} label="Animated GitBreathing ASCII slash preview"/>}</div>
+          <div className="metric-strip"><div><span>POWER</span><b>{Math.round(power * 100)}%</b></div><div><span>CANVAS</span><b>{artMode === 'pixel' ? `${PIXEL_WIDTH} × ${PIXEL_HEIGHT}` : `${piece.meta.cols} × ${piece.meta.rows}`}</b></div><div><span>ACTIVE STYLES</span><b>{styles.length} / 14</b></div></div>
         </section>
         <section className="section-block contribution-section">
           <div className="section-heading"><span className="eyebrow">CONTRIBUTION VISUALS</span><span className="step-index">04</span></div>

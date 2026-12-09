@@ -65,3 +65,5 @@ html{scrollbar-width:thin;scrollbar-color:#666 #040406;scrollbar-gutter:stable}
 ::selection{background:#fff;color:#040406}
 @media(max-width:720px){.site-shell{padding-inline:16px}.site-shell:before{left:16px}.site-shell:after{right:16px}}
 @media(max-width:520px){.site-shell{padding-inline:12px}.site-shell:before{left:12px}.site-shell:after{right:12px}}
+
+.art-stage .pixel-preview { width: 100%; image-rendering: pixelated; }

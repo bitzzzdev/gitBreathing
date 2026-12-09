@@ -1,9 +1,10 @@
 {
+  "artMode": "pixel",
   "username": "bitzzdev",
   "platform": "gitlab",
   "styles": [
-    "sun",
     "water",
+    "sun",
     "mist"
   ],
   "styleWeights": {

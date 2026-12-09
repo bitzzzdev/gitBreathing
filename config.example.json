@@ -1,10 +1,11 @@
 {
+  "artMode": "pixel",
   "username": "your-username",
   "platform": "github",
   "styles": [
+    "water",
     "sun",
     "moon",
-    "water",
     "flame",
     "thunder",
     "wind",

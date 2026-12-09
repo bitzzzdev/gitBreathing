@@ -1,6 +1,16 @@
 # GitBreathing
 
-GitBreathing turns GitLab profile activity into a configurable profile SVG and animated ASCII artwork for profile READMEs.
+GitBreathing turns GitLab profile activity into a configurable profile SVG and animated pixel and ASCII artwork for profile READMEs.
+
+## Pixel art and ASCII
+
+Pixel art is the default. It runs the selected styles in order through an original pixel landscape. Dragons, crescents, waves and other effects gain thicker wakes and more particles as contribution power rises. Choose **ASCII art** in the studio or set `"artMode": "ascii"` in `gitbreathing.json` to render the ASCII commit shower.
+
+![Animated ASCII Water Breathing dragon](docs/preview/commit-shower.gif)
+
+[Watch all 14 ASCII styles](docs/preview/breathing-styles.gif).
+
+The pixel animation takes inspiration from how [git-tulkun](https://github.com/PramudithaN/git-tulkun) gives contribution activity a visible effect. The [Breathing Style wiki](https://kimetsu-no-yaiba.fandom.com/wiki/Breathing_Style) informed the original style motifs.
 
 ## Preview
 
@@ -35,7 +45,7 @@ The profile renderer reads `gitbreathing.json` and the profile data fetched duri
 - Public GitLab projects and their star and fork counts
 - Total GitLab activity events and a daily activity heatmap for the last 12 months
 - Four independently configured corner motifs
-- Standalone animated ASCII artwork in SVG, GIF and PNG formats
+- Standalone pixel or ASCII artwork in SVG, GIF and PNG formats
 
 The activity panels count GitLab user events returned by the Events API. They are an activity measure, not an official contribution-calendar total. Event types can include pushes, issue and merge request activity, comments and other account events.
 
@@ -100,10 +110,10 @@ The anime presets use original geometric motifs inspired by broad genre visual l
 | File | Description |
 | --- | --- |
 | `dist/profile.svg` | Complete profile composition |
-| `dist/slash.svg` | Animated breathing artwork |
+| `dist/slash.svg` | Pixel still or animated ASCII breathing artwork |
 | `dist/slash.gif` | Animated raster version |
 | `dist/slash.png` | Static first frame |
-| `dist/slash.txt` | Plain-text first frame |
+| `dist/slash.txt` | Plain-text first frame in ASCII mode |
 | `dist/profile-data.json` | GitLab profile and activity data used for rendering |
 | `dist/metadata.json` | Renderer settings and output metadata |
 
