@@ -1,0 +1,32 @@
+{
+  "generator": "GitBreathing",
+  "version": "1.1.0",
+  "username": "bitzzdev",
+  "artMode": "pixel",
+  "platform": "gitlab",
+  "contributions": 1142,
+  "power": 0.2284,
+  "styles": [
+    "water",
+    "sun",
+    "mist"
+  ],
+  "lineage": {
+    "water": "sun",
+    "sun": null,
+    "mist": "wind"
+  },
+  "resolution": {
+    "columns": 160,
+    "rows": 80
+  },
+  "frames": 72,
+  "framesPerStyle": 24,
+  "fps": 12,
+  "seed": "gitlab:bitzzdev:water,sun,mist",
+  "outputs": [
+    "slash.svg",
+    "slash.gif",
+    "slash.png"
+  ]
+}
