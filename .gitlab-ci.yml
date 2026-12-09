@@ -54,8 +54,8 @@ render-gitbreathing:
     npm run render:profile
     git config user.name 'GitBreathing CI'
     git config user.email 'gitbreathing-bot@users.noreply.gitlab.com'
-    git add dist/slash.svg dist/slash.gif dist/slash.png dist/metadata.json dist/profile.svg
-    if [ -f dist/profile-data.json ]; then git add dist/profile-data.json; fi
+    git add -f dist/slash.svg dist/slash.gif dist/slash.png dist/metadata.json dist/profile.svg
+    if [ -f dist/profile-data.json ]; then git add -f dist/profile-data.json; fi
     if ! git diff --cached --quiet; then
       git commit -m "chore: update GitBreathing artwork"
       git push "https://oauth2:${GITLAB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git" "HEAD:${CI_DEFAULT_BRANCH}"
