@@ -8,6 +8,10 @@ Pixel art is the default. It plays the selected styles in order on a transparent
 
 ![Animated pixel art cycling through Water, Sun and Mist Breathing](docs/preview/pixel-breathing.gif)
 
+| 50 contributions | 5,000 contributions |
+| --- | --- |
+| ![Compact Water Breathing dragon with a thin wake and sparse particles](docs/preview/low-activity.png) | ![Full-size Water Breathing dragon with a wide wake and dense particles](docs/preview/high-activity.png) |
+
 The ASCII preview uses Water Breathing.
 
 ![Animated ASCII Water Breathing dragon](docs/preview/commit-shower.gif)
