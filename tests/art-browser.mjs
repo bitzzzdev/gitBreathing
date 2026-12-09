@@ -13,7 +13,23 @@ try {
   assert.equal(await select.inputValue(), 'pixel');
   const canvas = page.getByRole('img', { name: 'Pixel art breathing style preview' });
   await canvas.waitFor();
-  await page.waitForFunction(() => document.querySelector('.pixel-preview').getContext('2d').getImageData(0, 0, 1, 1).data[0] > 0);
+  const footprint = () => {
+    const canvas = document.querySelector('.pixel-preview');
+    const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+    if (data[3] !== 0) return -1;
+    return data.reduce((total, value, i) => total + Number(i % 4 === 3 && value > 0), 0);
+  };
+  const slider = page.getByLabel('Contribution total');
+  await slider.press('Home');
+  await page.waitForFunction(footprint);
+  const compact = await page.evaluate(footprint);
+  assert.ok(compact > 0);
+  await slider.press('End');
+  await page.waitForFunction(({ minimum }) => {
+    const canvas = document.querySelector('.pixel-preview');
+    const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+    return data[3] === 0 && data.reduce((total, value, i) => total + Number(i % 4 === 3 && value > 0), 0) >= minimum;
+  }, { minimum: compact * 3 });
   await select.selectOption('ascii');
   await page.locator('.art-stage [aria-label="Animated GitBreathing ASCII slash preview"]').waitFor();
   assert.equal(await canvas.count(), 0);

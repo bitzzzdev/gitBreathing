@@ -4,7 +4,7 @@ import { createPixelBreathing, PIXEL_HEIGHT, PIXEL_WIDTH } from './pixel-breathi
 export function PixelPreview({ piece }: { piece: ReturnType<typeof createPixelBreathing> }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const context = ref.current?.getContext('2d', { alpha: false });
+    const context = ref.current?.getContext('2d');
     if (!context) return;
     const image = context.createImageData(PIXEL_WIDTH, PIXEL_HEIGHT);
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -20,7 +20,7 @@ export function PixelPreview({ piece }: { piece: ReturnType<typeof createPixelBr
         const pixels = piece.frame(tick / (duration * 12));
         for (let i = 0; i < pixels.length; i++) {
           image.data.set(piece.palette[pixels[i]], i * 4);
-          image.data[i * 4 + 3] = 255;
+          image.data[i * 4 + 3] = pixels[i] === 0 ? 0 : 255;
         }
         context.putImageData(image, 0, 0);
         previous = tick;

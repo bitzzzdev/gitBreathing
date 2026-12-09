@@ -1,4 +1,4 @@
-import { IDS, STYLES, type StyleId } from './styles';
+import { IDS, type StyleId } from './styles';
 import { showerPalette, type ShowerOptions } from './commit-shower';
 
 export const PIXEL_WIDTH = 160;
@@ -7,12 +7,10 @@ export const PIXEL_HEIGHT = 80;
 type Point = readonly [number, number];
 type RGB = [number, number, number];
 const TAU = Math.PI * 2;
-const scenery: RGB[] = [
-  [10, 15, 29], [13, 23, 41], [18, 34, 53], [27, 45, 62],
-  [33, 48, 63], [20, 31, 46], [14, 23, 36], [10, 19, 29],
-  [33, 55, 70], [46, 71, 81], [123, 151, 154], [232, 235, 218],
-];
-const MID = 12;
+// Slot zero is reserved for transparency in the canvas, PNG, SVG, and GIF.
+const OUTLINE = 1;
+const STYLE_OFFSET = 2;
+const basePalette: RGB[] = [[0, 0, 0], [21, 30, 46]];
 const DRAGON_STYLES = new Set<StyleId>(['water', 'flame', 'thunder', 'sun', 'moon', 'serpent']);
 const travel: Record<StyleId, [number, number]> = {
   sun: [2, 14], moon: [1.4, 17], water: [1.65, 15], flame: [2.15, 12],
@@ -33,7 +31,7 @@ function random(seed: number, i: number) {
 }
 
 export function createPixelBreathing(options: ShowerOptions) {
-  const palette = [...scenery, ...showerPalette(options).map(color)];
+  const palette = [...basePalette, ...showerPalette(options).map(color)];
   const active = options.styles.filter((style) => (options.styleWeights?.[style] ?? 1) > 0);
   const seed = seedNumber(options.seed);
   function frame(progress: number) {
@@ -44,7 +42,8 @@ export function createPixelBreathing(options: ShowerOptions) {
     const time = position - Math.floor(position);
     const phase = time * TAU;
     const power = style ? Math.max(0, Math.min(1, options.power * (options.styleWeights?.[style] ?? 1))) : 0;
-    const tone = style ? MID + IDS.indexOf(style) * 3 : MID;
+    if (!style) return pixels;
+    const tone = STYLE_OFFSET + IDS.indexOf(style) * 3;
 
     const put = (x: number, y: number, shade: number) => {
       x = Math.round(x);
@@ -79,30 +78,6 @@ export function createPixelBreathing(options: ShowerOptions) {
       }
     };
 
-    for (let y = 0; y < PIXEL_HEIGHT; y++) pixels.fill(Math.min(3, Math.floor(y / 14)), y * PIXEL_WIDTH, (y + 1) * PIXEL_WIDTH);
-    for (let i = 0; i < 56; i++) {
-      const x = random(seed, i) * (PIXEL_WIDTH - 1);
-      const y = 2 + random(seed, i + 100) * 36;
-      put(x, y, (i % 9 === 0 && Math.sin(phase + i) > 0) ? 10 : 8);
-    }
-    disk(126, 21, 13, 13, 4);
-    disk(126, 21, 10, 10, style === 'sun' ? tone + 2 : 10);
-    for (let i = 0; i < 4; i++) box(117 + i * 2, 22 + i * 2, 20 - i * 4, 1, 9);
-    for (let x = 0; x < PIXEL_WIDTH; x++) {
-      const ridge = 53 - Math.abs(Math.sin(x * 0.043)) * 13 - Math.abs(Math.sin(x * 0.109)) * 7;
-      const near = 60 - Math.abs(Math.sin(x * 0.073 + 1)) * 11;
-      box(x, ridge, 1, PIXEL_HEIGHT - Math.round(ridge), 5);
-      box(x, near, 1, PIXEL_HEIGHT - Math.round(near), 6);
-      const shore = 66 + 2 * Math.sin(x * 0.11 + phase);
-      box(x, shore, 1, PIXEL_HEIGHT - Math.round(shore), 7);
-    }
-    for (let i = 0; i < 36; i++) {
-      const x = (random(seed, i + 260) * 155 + 3 * Math.sin(phase + i) + 160) % 160;
-      const y = 68 + random(seed, i + 300) * 10;
-      box(x, y, 1 + i % 7, 1, i % 7 === 0 ? 9 : 8);
-    }
-    if (!style) return pixels;
-
     const [turns, amplitude] = travel[style];
     const dragon = DRAGON_STYLES.has(style);
     const noseX = 122 + Math.sin(phase) * (6 + power * 3);
@@ -112,12 +87,12 @@ export function createPixelBreathing(options: ShowerOptions) {
       const bend = style === 'thunder' || style === 'stone' || style === 'beast' ? Math.asin(wave) * 0.64 : wave;
       return [7 + (noseX - 7) * t, 57 - t * (57 - noseY) + bend * Math.sin(t * Math.PI) * amplitude];
     };
-    for (let i = 0; i < Math.round(15 + power * 95); i++) {
+    for (let i = 0; i < Math.round(4 + power * 132); i++) {
       const [x, y] = spine(0.04 + random(seed, i + 405) * 0.94);
       const fall = (time + random(seed, i + 570)) % 1;
       const width = i % 9 === 0 ? 2 : 1;
       if (fall < 0.65) {
-        box(x, -8 + (y + 8) * fall / 0.65, width, i % 6 === 0 ? 4 : 2, i % 5 === 0 ? tone + 1 : 8);
+        box(x, -8 + (y + 8) * fall / 0.65, width, i % 6 === 0 ? 4 : 2, i % 5 === 0 ? tone + 1 : tone);
       } else {
         const burst = (fall - 0.65) / 0.35;
         const dx = (random(seed, i + 730) - 0.5) * 38 * burst;
@@ -130,7 +105,7 @@ export function createPixelBreathing(options: ShowerOptions) {
       const [x, y] = spine(t);
       return { x, y, r: 0.8 + Math.pow(t, 0.72) * (4 + power * 4) };
     });
-    for (const {x, y, r} of samples) disk(x, y + 2, r + 2, r + 1, 0);
+    for (const {x, y, r} of samples) disk(x, y + 2, r + 2, r + 1, OUTLINE);
     for (const {x, y, r} of samples) disk(x, y, r + 1, r * 0.86, tone);
     for (const {x, y, r} of samples) disk(x, y - r * 0.27, r, r * 0.49, tone + 1);
     for (let i = 4; i < samples.length; i++) {
@@ -151,16 +126,16 @@ export function createPixelBreathing(options: ShowerOptions) {
       const head = (points: Point[], shade: number) => polygon(points.map(([dx, dy]) => [x + dx, y + dy]), shade);
       const serpent = style === 'serpent';
       if (!serpent) {
-        head([[-12,-4],[-14,-14],[-9,-12],[-8,-20],[-5,-13],[0,-16],[0,-7]], 0);
+        head([[-12,-4],[-14,-14],[-9,-12],[-8,-20],[-5,-13],[0,-16],[0,-7]], OUTLINE);
         head([[-12,-5],[-12,-13],[-8,-10],[-7,-17],[-5,-10],[-1,-13],[-1,-5]], tone + 2);
         head([[-14,3],[-18,8],[-9,7],[-14,13],[-4,10],[1,4]], tone);
       }
-      head([[-14,1],[-11,-7],[-3,-10],[5,-8],[9,-5],[18,-5],[21,-1],[18,4],[12,4],[8,10],[-5,10],[-11,7]], 0);
+      head([[-14,1],[-11,-7],[-3,-10],[5,-8],[9,-5],[18,-5],[21,-1],[18,4],[12,4],[8,10],[-5,10],[-11,7]], OUTLINE);
       head([[-13,1],[-9,-6],[-2,-8],[5,-6],[9,-3],[17,-3],[19,-1],[17,2],[8,2],[10,5],[6,8],[-4,8],[-10,5]], tone);
       head([[-11,0],[-6,-5],[2,-6],[7,-3],[16,-2],[17,0],[7,1],[2,0],[-4,5],[-9,4]], tone + 1);
       head([[-4,-5],[2,-5],[5,-3],[0,-2],[-4,-3]], tone + 2);
-      box(x + 1, y - 4, 2, 1, 0);
-      put(x + 15, y - 2, 0);
+      box(x + 1, y - 4, 2, 1, OUTLINE);
+      put(x + 15, y - 2, OUTLINE);
       box(x + 7, y + 3, 3, 1, tone + 2);
       if (serpent) {
         const tongue = 2 * Math.sin(phase);
@@ -210,7 +185,21 @@ export function createPixelBreathing(options: ShowerOptions) {
           break;
       }
     }
-    return pixels;
+    // Keep the placement fixed while activity changes the silhouette's footprint.
+    const scale = 0.48 + power * 0.52;
+    if (scale === 1) return pixels;
+    const scaled = new Uint8Array(pixels.length);
+    const cx = PIXEL_WIDTH / 2;
+    const cy = PIXEL_HEIGHT / 2;
+    for (let y = 0; y < PIXEL_HEIGHT; y++) {
+      const fromY = Math.round(cy + (y - cy) / scale);
+      if (fromY < 0 || fromY >= PIXEL_HEIGHT) continue;
+      for (let x = 0; x < PIXEL_WIDTH; x++) {
+        const fromX = Math.round(cx + (x - cx) / scale);
+        if (fromX >= 0 && fromX < PIXEL_WIDTH) scaled[y * PIXEL_WIDTH + x] = pixels[fromY * PIXEL_WIDTH + fromX];
+      }
+    }
+    return scaled;
   }
   return { frame, palette, active };
 }

@@ -4,7 +4,7 @@ GitBreathing turns GitLab profile activity into a configurable profile SVG and a
 
 ## Pixel art and ASCII
 
-Pixel art is the default. It runs the selected styles in order through an original pixel landscape. Dragons, crescents, waves and other effects gain thicker wakes and more particles as contribution power rises. Choose **ASCII art** in the studio or set `"artMode": "ascii"` in `gitbreathing.json` to render the ASCII commit shower.
+Pixel art is the default. It plays the selected styles in order on a transparent background. At low contribution power the dragon stays compact, with a thin wake and a few particles. At high power it grows across the canvas and leaves a wider, denser trail. Choose **ASCII art** in the studio or set `"artMode": "ascii"` in `gitbreathing.json` to render the ASCII commit shower.
 
 ![Animated pixel art cycling through Water, Sun and Mist Breathing](docs/preview/pixel-breathing.gif)
 

@@ -29,7 +29,15 @@ jobs:
       - name: Generate preview artifact
         run: |
           npm run render:preview
-          sha256sum dist/slash.gif dist/slash.png dist/slash.svg > dist/SHA256SUMS
+          PREVIEW_CONFIG="$(mktemp)"
+          jq '.artMode = "pixel" | .styles = ["water"] | .frames = 4 | .maxContributions = 5000' gitbreathing.json > "$PREVIEW_CONFIG"
+          for preview in low high; do
+            if [ "$preview" = low ]; then total=50; else total=5000; fi
+            jq --arg out "dist/preview-$preview" '.outputDir = $out' "$PREVIEW_CONFIG" > "$PREVIEW_CONFIG.run"
+            GITBREATHING_CONFIG="$PREVIEW_CONFIG.run" CONTRIBUTIONS="$total" npm run render
+            cp "dist/preview-$preview/slash.png" "dist/$preview-activity.png"
+          done
+          sha256sum dist/slash.gif dist/slash.png dist/slash.svg dist/low-activity.png dist/high-activity.png > dist/SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: pixel-breathing-preview-${{ github.sha }}
@@ -38,6 +46,8 @@ jobs:
             dist/slash.png
             dist/slash.svg
             dist/metadata.json
+            dist/low-activity.png
+            dist/high-activity.png
             dist/SHA256SUMS
           if-no-files-found: error
       - name: Fetch GitHub profile and contribution data
@@ -76,7 +86,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -f dist/slash.svg dist/slash.gif dist/slash.png dist/metadata.json dist/profile.svg dist/profile-data.json
+          git add -f dist/slash.svg dist/slash.gif dist/slash.png dist/metadata.json dist/profile.svg dist/profile-data.json dist/low-activity.png dist/high-activity.png
           if git diff --cached --quiet; then echo 'No artwork changes.'; exit 0; fi
           git commit -m 'chore: update GitBreathing profile assets'
           git push

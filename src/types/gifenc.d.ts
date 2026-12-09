@@ -22,7 +22,8 @@ declare module 'gifenc' {
         palette?: Palette;
         delay?: number;
         repeat?: number;
-        transparent?: number;
+        transparent?: boolean;
+        transparentIndex?: number;
       }
     ): void;
     finish(): void;

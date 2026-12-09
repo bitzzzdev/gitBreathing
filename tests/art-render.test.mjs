@@ -33,10 +33,37 @@ test('render CLI exports looping pixel and ASCII art from the same settings', as
     assert.equal(info.width, 480);
     assert.equal(info.pageHeight, 240);
     assert.match((await read('slash.svg')).toString(), /shape-rendering="crispEdges"/);
-    const first = await sharp(await read('slash.png')).raw().toBuffer();
-    const low = await render({}, '0');
+    assert.equal(info.hasAlpha, true);
+    const decoded = await sharp(gif, { animated: true }).ensureAlpha().raw().toBuffer();
+    const stride = info.width * info.pageHeight * 4;
+    for (let frame = 0; frame < info.pages; frame++) assert.equal(decoded[frame * stride + 3], 0);
+    const svgPixels = await sharp(await read('slash.svg')).ensureAlpha().raw().toBuffer();
+    assert.equal(svgPixels[3], 0);
+
+    const footprint = async () => {
+      const { data, info } = await sharp(await read('slash.png')).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+      let left = info.width;
+      let right = 0;
+      let occupied = 0;
+      assert.equal(data[3], 0);
+      for (let i = 3; i < data.length; i += 4) {
+        if (!data[i]) continue;
+        const x = ((i - 3) / 4) % info.width;
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+        occupied++;
+      }
+      return { width: right - left + 1, occupied };
+    };
+    const low = await render({ styles: ['water'] }, '50');
     assert.equal(low.status, 0, low.stderr);
-    assert.notDeepEqual(await sharp(await read('slash.png')).raw().toBuffer(), first);
+    const compact = await footprint();
+    const high = await render({ styles: ['water'] }, '5000');
+    assert.equal(high.status, 0, high.stderr);
+    const expanded = await footprint();
+    assert.ok(compact.occupied > 0);
+    assert.ok(expanded.width >= compact.width * 1.7, JSON.stringify({ compact, expanded }));
+    assert.ok(expanded.occupied >= compact.occupied * 4, JSON.stringify({ compact, expanded }));
     const same = await render();
     assert.equal(same.status, 0, same.stderr);
     assert.deepEqual(await read('slash.gif'), gif);
