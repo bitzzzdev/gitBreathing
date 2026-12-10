@@ -8,7 +8,7 @@ GitBreathing turns GitLab profile activity into a configurable profile SVG and a
 
 This Water Breathing dragon uses GitHub’s commit-only contribution history for [@bitzzzdev](https://github.com/bitzzzdev) over the latest 365 complete UTC days. The commit total controls its size, wake, and particle density.
 
-<!-- bitzzzdev-commit-preview --> The commit count appears after the development workflow publishes the preview.
+<!-- bitzzzdev-commit-preview --> **647 commit contributions** from 2025-12-10 through 2026-12-09 (UTC).
 
 ## Pixel art and ASCII
 
