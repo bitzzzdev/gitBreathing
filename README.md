@@ -2,6 +2,14 @@
 
 GitBreathing turns GitLab profile activity into a configurable profile SVG and animated pixel and ASCII artwork for profile READMEs.
 
+## From bitzzzdev’s GitHub commits
+
+![Transparent Water Breathing pixel dragon animated from bitzzzdev’s GitHub commits](dist/bitzzzdev-commit-preview.gif)
+
+This Water Breathing dragon uses GitHub’s commit-only contribution history for [@bitzzzdev](https://github.com/bitzzzdev) over the latest 365 complete UTC days. The commit total controls its size, wake, and particle density.
+
+<!-- bitzzzdev-commit-preview --> The commit count appears after the development workflow publishes the preview.
+
 ## Pixel art and ASCII
 
 Pixel art is the default. It plays the selected styles in order on a transparent background. At low contribution power the dragon stays compact, with a thin wake and a few particles. At high power it grows across the canvas and leaves a wider, denser trail. Choose **ASCII art** in the studio or set `"artMode": "ascii"` in `gitbreathing.json` to render the ASCII commit shower.

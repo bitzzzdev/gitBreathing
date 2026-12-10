@@ -38,6 +38,34 @@ jobs:
             cp "dist/preview-$preview/slash.png" "dist/$preview-activity.png"
           done
           sha256sum dist/slash.gif dist/slash.png dist/slash.svg dist/low-activity.png dist/high-activity.png > dist/SHA256SUMS
+      - name: Render the bitzzzdev commit history example
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          FROM=$(date -u -d '365 days ago' +%FT00:00:00Z)
+          TO=$(date -u -d yesterday +%FT23:59:59Z)
+          QUERY='query($from:DateTime!,$to:DateTime!){user(login:"bitzzzdev"){login contributionsCollection(from:$from,to:$to){totalCommitContributions}}}'
+          COUNT=$(gh api graphql -f query="$QUERY" -f from="$FROM" -f to="$TO" \
+            --jq '.data.user | select(.login == "bitzzzdev") | .contributionsCollection.totalCommitContributions')
+          [[ "$COUNT" =~ ^[0-9]+$ ]]
+
+          WORK=$(mktemp -d)
+          trap 'rm -rf "$WORK"' EXIT
+          jq --arg out "$WORK" '{username:"bitzzzdev",platform:"github",artMode:"pixel",styles:["water"],
+            maxContributions:5000,styleColors:{water:.styleColors.water},outputDir:$out}' gitbreathing.json > "$WORK/config.json"
+          GITBREATHING_CONFIG="$WORK/config.json" CONTRIBUTIONS="$COUNT" npm run render
+          jq -e --argjson commits "$COUNT" '.username == "bitzzzdev" and .contributions == $commits and .artMode == "pixel"' "$WORK/metadata.json" >/dev/null
+          mkdir -p dist
+          cp "$WORK/slash.gif" dist/bitzzzdev-commit-preview.gif
+          test -s dist/bitzzzdev-commit-preview.gif
+          sha256sum dist/bitzzzdev-commit-preview.gif >> dist/SHA256SUMS
+
+          MARKER='<!-- bitzzzdev-commit-preview -->'
+          test "$(grep -c "^$MARKER" README.md)" -eq 1
+          CAPTION="**$COUNT commit contributions** from ${FROM%%T*} through ${TO%%T*} (UTC)."
+          sed -i "s|^$MARKER.*|$MARKER $CAPTION|" README.md
       - uses: actions/upload-artifact@v4
         with:
           name: pixel-breathing-preview-${{ github.sha }}
@@ -48,6 +76,7 @@ jobs:
             dist/metadata.json
             dist/low-activity.png
             dist/high-activity.png
+            dist/bitzzzdev-commit-preview.gif
             dist/SHA256SUMS
           if-no-files-found: error
       - name: Fetch GitHub profile and contribution data
@@ -86,7 +115,8 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -f dist/slash.svg dist/slash.gif dist/slash.png dist/metadata.json dist/profile.svg dist/profile-data.json dist/low-activity.png dist/high-activity.png
+          git add -f dist/slash.svg dist/slash.gif dist/slash.png dist/metadata.json dist/profile.svg dist/profile-data.json dist/low-activity.png dist/high-activity.png dist/bitzzzdev-commit-preview.gif
+          git add README.md
           if git diff --cached --quiet; then echo 'No artwork changes.'; exit 0; fi
           git commit -m 'chore: update GitBreathing profile assets'
           git push
